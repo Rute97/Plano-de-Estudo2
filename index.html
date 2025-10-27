@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Quiz – Pergunta por Pergunta</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+
+  </style>
+</head>
+<body>
+
+  <h1>Plano de Estudo</h1>
+
+  <div class="card" id="card">
+    <!-- Conteúdo gerado por JS -->
+    <div id="quiz-area"></div>
+  </div>
+  <script>
+    // perguntas (origem: PDF + lista Sunil Guilengue)
+    const perguntasOrig = [
+      { q: "O que é um web service?", a: "b", exp: "Web services permitem a comunicação entre sistemas usando padrões da web." },
+      { q: "Qual protocolo é comumente usado para web services?", a: "c", exp: "HTTP é o protocolo mais comum para web services." },
+      { q: "Qual a principal diferença entre um web service e uma aplicação web?", a: "a", exp: "Web services não possuem interface gráfica, enquanto aplicações web têm." },
+      { q: "Quais formatos de dados são frequentemente usados em web services?", a: "c", exp: "XML e JSON são os formatos mais comuns para troca de dados em web services." },
+      { q: "Qual é o papel do SOAP em web services?", a: "c", exp: "SOAP é um protocolo que define mensagens XML para permitir comunicação padronizada entre aplicações." },
+      { q: "O que é uma API RESTful?", a: "a", exp: "Uma API RESTful é um conjunto de endpoints que expõe funcionalidades via HTTP usando formatos padrão." },
+      { q: "Como os web services diferem das aplicações web em termos de interação?", a: "a", exp: "Web services focam na interação máquina-a-máquina sem GUI; aplicações web oferecem interface para utilizadores." },
+      { q: "Quais são exemplos comuns de web services na internet?", a: "a", exp: "Google Maps API, OpenWeatherMap e Stripe são exemplos de web services amplamente usados." },
+      { q: "Por que os desenvolvedores utilizam web services em suas aplicações?", a: "a", exp: "Web services permitem reutilizar funcionalidades externas, acelerar desenvolvimento e integrar sistemas sem reinventar soluções." },
+
+      // --- Perguntas adicionadas (Sunil Guilengue: Web Services e Manipulação de Dados em XML)
+      { q: "O que é um Web Service?", a: "b", exp: "Um Web Service permite comunicação entre diferentes aplicações usando padrões da web (HTTP, XML/JSON)." },
+      { q: "Qual das seguintes é uma característica fundamental de um Web Service?", a: "c", exp: "Web Services permitem interoperabilidade entre diferentes sistemas via internet usando padrões." },
+      { q: "Qual dos seguintes é um tipo comum de Web Service?", a: "d", exp: "SOAP, XML-RPC e REST são tipos comuns; portanto, 'Todas as anteriores' é correta." },
+      { q: "O que diferencia um serviço REST de um serviço SOAP?", a: "b", exp: "REST tende a ser mais leve e usar HTTP de forma simples; SOAP é mais baseado em mensagens XML padronizadas." },
+      { q: "Qual é a função principal de um Web Service?", a: "b", exp: "Fornecer um meio de comunicação entre aplicações distribuídas é a principal função de um Web Service." },
+      { q: "Em XML, o que significa a sigla 'DTD'?", a: "b", exp: "DTD significa 'Definição de Tipo de Documento' e define a estrutura válida de um documento XML." },
+      { q: "Qual é o propósito de um arquivo XML?", a: "b", exp: "XML define uma estrutura hierárquica para armazenar e transportar dados de forma legível por humanos e máquinas." },
+      { q: "Qual das seguintes opções é uma regra de sintaxe do XML?", a: "b", exp: "As tags de abertura e fechamento devem corresponder exatamente; a sintaxe bem-formada é obrigatória." },
+      { q: "O que diferencia XML de HTML?", a: "a", exp: "XML define estrutura de dados, enquanto HTML define a apresentação/estrutura de páginas web." },
+      { q: "No XML, qual a finalidade de um elemento de abertura e fechamento, como &lt;nome&gt; e &lt;/nome&gt;?", a: "b", exp: "Eles identificam o início e fim de um bloco de dados — delimitam o conteúdo do elemento." },
+      { q: "Qual das seguintes opções é uma vantagem do XML?", a: "a", exp: "XML é um formato legível por humanos e máquinas e facilita intercâmbio de dados estruturados." },
+      { q: "Como você representa um comentário em um arquivo XML?", a: "b", exp: "Comentários em XML usam a sintaxe <!-- comentário -->." },
+      { q: "Quando usaríamos XML em vez de JSON?", a: "b", exp: "Quando precisamos de estruturas mais complexas com metadados e validação (DTD/XSD), XML pode ser preferível." },
+      { q: "Qual dos seguintes é um exemplo de uma tag válida em XML?", a: "a", exp: "<nomeUsuario> é um identificador válido; nomes não podem começar com números nem conter espaços." },
+      { q: "O que é um namespace em XML?", a: "a", exp: "Namespaces evitam conflitos de nomes entre elementos, qualificando nomes com URIs." },
+      { q: "Qual a principal diferença entre XML e JSON?", a: "b", exp: "JSON tende a ser mais leve e mais fácil de integrar com browsers; XML tem recursos avançados de metadados e validação." },
+      { q: "Qual destas opções NÃO é uma aplicação prática de XML?", a: "b", exp: "Definir layouts de páginas web é tipicamente função de HTML/CSS; XML é usado para dados e documentos estruturados." },
+      { q: "Qual dos seguintes exemplos mostra uma estrutura válida de um documento XML?", a: "b", exp: "Formato correto requer tags de abertura e fechamento correspondentes. (Ex.: &lt;pessoa&gt;&lt;nome&gt;João&lt;/nome&gt;&lt;idade&gt;30&lt;/idade&gt;&lt;/pessoa&gt;)." },
+      { q: "Como um DTD é utilizado em XML?", a: "a", exp: "Um DTD define regras de validação da estrutura de um documento XML (quais elementos existem e como se organizam)." },
+      { q: "Em qual situação o XML é mais adequado que o JSON?", a: "c", exp: "XML é mais adequado quando é necessária uma estrutura de dados complexa e fortemente definida, com validação e namespaces." }
+    ];
+
+    const opcoes = {
+      // opções originais (PDF importadas)
+      1: ["Um sistema que permite a comunicação entre diferentes aplicações via rede.", "Um site interativo para usuários finais.", "Um banco de dados online."],
+      2: ["FTP", "SMTP", "HTTP"],
+      3: ["Web services não possuem interface gráfica, enquanto aplicações web têm.", "Web services são mais rápidos que aplicações web.", "Web services são usados apenas para dispositivos móveis."],
+      4: ["HTML e CSS", "YAML e CSV", "XML e JSON"],
+      5: ["Ele é usado para armazenar dados em web services.", "Ele é um protocolo de segurança para web services.", "Ele facilita a comunicação entre diferentes sistemas de diferentes fornecedores."],
+      6: ["Uma API RESTful é um conjunto de endpoints que expõe funcionalidades via HTTP usando formatos padrão.", "Uma API RESTful é uma aplicação web com interface gráfica.", "Uma API RESTful é um banco de dados relacional."],
+      7: ["Web services focam na interação máquina-a-máquina sem GUI; aplicações web oferecem interface para utilizadores.", "Web services são sempre mais seguros que aplicações web.", "Web services não podem ser acessados via navegadores."],
+      8: ["Google Maps API, OpenWeatherMap, Stripe API são exemplos comuns de web services.", "Facebook, Twitter e Instagram são exemplos de web services.", "WordPress, Joomla e Drupal são exemplos de web services."],
+      9: ["Web services permitem reutilizar funcionalidades externas, acelerar desenvolvimento e integrar sistemas sem reinventar soluções.", "Web services são mais fáceis de desenvolver do que aplicações web.", "Web services não requerem manutenção após serem implementados."],
+
+      // opções para perguntas adicionadas (Sunil Guilengue) -> chaves 10..29
+      10: ["Um programa de desktop", "Um serviço que permite a comunicação entre diferentes aplicações pela web", "Uma ferramenta de design gráfico", "Um software de edição de texto"],
+      11: ["Funciona somente em redes locais", "Utiliza interfaces específicas de sistemas operacionais", "Permite interoperabilidade entre diferentes sistemas via internet", "Só pode ser usado por dispositivos móveis"],
+      12: ["SOAP", "XML-RPC", "REST", "Todas as anteriores"],
+      13: ["SOAP é mais rápido que REST", "REST é mais leve e usa o protocolo HTTP de forma mais simples", "SOAP só pode usar XML, enquanto REST usa apenas JSON", "REST requer autenticação, SOAP não"],
+      14: ["Gerar páginas HTML", "Fornecer um meio de comunicação entre aplicações distribuídas", "Compilar código-fonte de aplicativos", "Gerenciar bancos de dados"],
+      15: ["Documento Técnico Detalhado", "Definição de Tipo de Documento", "Dados Temporários de Documento", "Documento de Transferência de Dados"],
+      16: ["Exibir conteúdo multimídia", "Definir uma estrutura hierárquica para armazenar dados", "Substituir bancos de dados relacionais", "Compactar arquivos grandes para transferência"],
+      17: ["As tags podem ser abertas e fechadas livremente", "As tags de abertura e fechamento devem ser correspondentes", "As tags não precisam ser aninhadas corretamente", "XML permite caracteres especiais sem restrições"],
+      18: ["XML define estrutura de dados, enquanto HTML define apresentação", "XML é usado apenas em sistemas móveis", "HTML permite hierarquia complexa, enquanto XML não", "HTML é sempre menor em tamanho comparado ao XML"],
+      19: ["Criar hiperlinks", "Identificar o início e o fim de um bloco de dados", "Formatar texto em negrito", "Declarar uma variável"],
+      20: ["É otimizado para ser lido por humanos e máquinas", "Sempre usa menos espaço que JSON", "Pode substituir a linguagem SQL", "Permite a execução de código diretamente"],
+      21: ["/* Comentário */", "<!-- Comentário -->", "// Comentário", "# Comentário"],
+      22: ["Quando precisamos de uma estrutura leve e simples", "Quando precisamos de dados formatados de forma mais complexa e com suporte a metadados", "Quando estamos criando um site", "Quando precisamos apenas de comunicação entre sistemas móveis"],
+      23: ["&lt;nomeUsuario&gt;", "&lt;123Usuario&gt;", "&lt;nome_usuario!&gt;", "&lt;nome Usuario&gt;"],
+      24: ["Um recurso usado para evitar conflitos de nome entre elementos XML", "Uma tag especial para armazenar listas", "Um espaço em branco obrigatório entre as tags", "Um atributo obrigatório em todas as tags XML"],
+      25: ["XML é mais eficiente para grandes volumes de dados", "JSON é mais leve e mais fácil de ser interpretado por browsers", "XML é mais rápido que JSON", "JSON requer mais tags para organizar dados"],
+      26: ["Armazenar dados de configuração de software", "Definir layouts de páginas web", "Transferir dados entre diferentes sistemas", "Criar documentos formatados para impressão"],
+      27: ["&lt;pessoa&gt;&lt;nome&gt;João&lt;/nome&gt;&lt;idade&gt;30&lt;idade&gt;&lt;/pessoa&gt;", "&lt;pessoa&gt;&lt;nome&gt;João&lt;/nome&gt;&lt;idade&gt;30&lt;/idade&gt;&lt;/pessoa&gt;", "&lt;pessoa&gt;&lt;nome Joao/&gt;&lt;idade=30&gt;&lt;/pessoa&gt;", "&lt;pessoa&gt;&lt;nome&gt;João&lt;/nome&gt;&lt;idade&gt;30&gt;&lt;/idade&gt;"] ,
+      28: ["Para definir regras de validação da estrutura de um documento XML", "Para estilizar a aparência do XML", "Para encriptar os dados em um arquivo XML", "Para comprimir arquivos XML"],
+      29: ["Quando é necessário armazenar dados binários", "Quando a simplicidade é a prioridade", "Quando há necessidade de uma estrutura de dados complexa e definida", "Quando a troca de dados ocorre exclusivamente entre navegadores"]
+    };
+    // util: embaralhar array (Fisher-Yates)
+    function shuffleArray(arr){
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // Embaralhar perguntas (mantendo referência ao índice original para buscar as opções)
+    let perguntas = shuffleArray(perguntasOrig.map((p, i) => ({ ...p, origIdx: i })));
+
+    // Estado
+    let current = 0;
+    let total = perguntas.length;
+    let respostasUsuario = Array(total).fill(null); // 'a'|'b'|'c' ou null
+
+    const quizArea = document.getElementById('quiz-area');
+
+    // keyboard navigation (setas e enter)
+    document.addEventListener('keydown', (e) => {
+      const optionsDiv = document.getElementById('options');
+      if (!optionsDiv) return;
+      const buttons = Array.from(optionsDiv.querySelectorAll('.option-btn'));
+      if (buttons.length === 0) return;
+      const active = document.activeElement;
+      let idx = buttons.indexOf(active);
+      if (e.key === 'ArrowDown'){
+        e.preventDefault();
+        const next = (idx === -1) ? 0 : Math.min(buttons.length - 1, idx + 1);
+        buttons[next].focus();
+      } else if (e.key === 'ArrowUp'){
+        e.preventDefault();
+        const prev = (idx === -1) ? 0 : Math.max(0, idx - 1);
+        buttons[prev].focus();
+      } else if (e.key === 'Enter'){
+        if (document.activeElement && document.activeElement.classList.contains('option-btn')){
+          document.activeElement.click();
+        } else if (document.activeElement && document.activeElement.id === 'nextBtn'){
+          document.activeElement.click();
+        }
+      } else if (e.key === 'ArrowLeft'){
+        const prevBtn = document.getElementById('prevBtn'); if (prevBtn && !prevBtn.disabled) prevBtn.click();
+      } else if (e.key === 'ArrowRight'){
+        const nextBtn = document.getElementById('nextBtn'); if (nextBtn && !nextBtn.disabled) nextBtn.click();
+      }
+    });
+
+    function renderQuestion(index) {
+      const p = perguntas[index];
+      const rawOpts = opcoes[p.origIdx+1];
+      // montar array de objetos e embaralhar opções
+      const optObjs = rawOpts.map((text, i) => ({ text, letter: String.fromCharCode(97 + i) }));
+      const shuffledOpts = shuffleArray(optObjs);
+
+      quizArea.innerHTML = `
+        <div class="progress-wrap">
+          <div class="progress-bar"><div id="progressFill"></div></div>
+          <div class="progress-count" id="progressCount"></div>
+        </div>
+        <div class="question-number">Pergunta ${index+1} de ${total}</div>
+        <div class="question-text">${p.q}</div>
+        <div class="options" id="options" role="list"></div>
+        <div id="explanation" class="explanation" aria-live="polite" style="display:none"></div>
+        <div class="controls">
+          <div class="progress" id="progressText"></div>
+          <div>
+            <button class="btn ghost" id="prevBtn">Anterior</button>
+            <button class="btn primary" id="nextBtn" disabled>Próxima</button>
+          </div>
+        </div>
+      `;
+
+      const optionsDiv = document.getElementById('options');
+      shuffledOpts.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.type = 'button';
+        btn.dataset.value = opt.letter; // mantém a letra original (a,b,c)
+        btn.setAttribute('aria-label', `${opt.letter.toUpperCase()}: ${opt.text}`);
+        btn.tabIndex = 0;
+        btn.innerHTML = `<strong>${opt.letter.toUpperCase()})</strong> ${opt.text}`;
+        btn.addEventListener('click', () => selectOption(index, opt.letter));
+        optionsDiv.appendChild(btn);
+      });
+
+      // Previous / Next
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      prevBtn.disabled = index === 0;
+      prevBtn.onclick = () => { current = Math.max(0, current - 1); renderQuestion(current); };
+
+      nextBtn.onclick = () => {
+        if (current === total - 1) {
+          showResults();
+        } else {
+          current = Math.min(total - 1, current + 1);
+          renderQuestion(current);
+        }
+      };
+
+      // atualizar progresso visual
+      updateProgress();
+
+      // se já respondeu esta pergunta, mostrar estado
+      if (respostasUsuario[index]){
+        applyFeedbackForExistingAnswer(index);
+        nextBtn.disabled = false;
+      }
+
+      // ajustar label do botão final
+      nextBtn.textContent = (current === total -1) ? 'Verificar resultado' : 'Próxima';
+    }
+
+    function applyFeedbackForExistingAnswer(questionIndex){
+      const p = perguntas[questionIndex];
+      const sel = respostasUsuario[questionIndex];
+      const optionsDiv = document.getElementById('options');
+      if (!optionsDiv) return;
+      const buttons = Array.from(optionsDiv.querySelectorAll('.option-btn'));
+      buttons.forEach(b => {
+        b.disabled = true;
+        if (b.dataset.value === p.a) b.classList.add('correct');
+        if (sel && b.dataset.value === sel && sel !== p.a) b.classList.add('incorrect');
+      });
+      const explanation = document.getElementById('explanation');
+      explanation.style.display = 'block';
+      explanation.textContent = p.exp || '';
+    }
+
+    function selectOption(questionIndex, letra){
+      const p = perguntas[questionIndex];
+      respostasUsuario[questionIndex] = letra;
+      const optionsDiv = document.getElementById('options');
+      const buttons = Array.from(optionsDiv.querySelectorAll('.option-btn'));
+      buttons.forEach(b => {
+        b.classList.remove('selected','correct','incorrect');
+        b.disabled = true; // bloquear após selecionar (feedback instantâneo)
+        if (b.dataset.value === letra) b.classList.add('selected');
+        if (b.dataset.value === p.a) b.classList.add('correct');
+        if (b.dataset.value === letra && letra !== p.a) b.classList.add('incorrect');
+      });
+      // mostrar explicação
+      const explanation = document.getElementById('explanation');
+      explanation.style.display = 'block';
+      explanation.textContent = p.exp || '';
+      // habilitar botão próxima
+      const nextBtn = document.getElementById('nextBtn'); if (nextBtn) nextBtn.disabled = false;
+      updateProgress();
+    }
+
+    function updateProgress(){
+      const answeredCount = respostasUsuario.filter(r => r !== null).length;
+      const progressText = document.getElementById('progressText');
+      if (progressText) progressText.textContent = `${answeredCount} respondidas · ${total - answeredCount} restantes`;
+      const progressCount = document.getElementById('progressCount');
+      if (progressCount) progressCount.textContent = `${answeredCount}/${total}`;
+      const fill = document.getElementById('progressFill');
+      if (fill) fill.style.width = `${Math.round((answeredCount/total)*100)}%`;
+    }
+
+    function showResults(){
+      const results = perguntas.map((p, i) => ({ index: i, correct: respostasUsuario[i] === p.a, user: respostasUsuario[i] }));
+      const correctCount = results.filter(r => r.correct).length;
+      quizArea.innerHTML = `
+        <div style="text-align:center">
+          <h2>Resultado</h2>
+          <div style="font-size:20px; margin-bottom:6px">Você acertou <strong>${correctCount}</strong> de ${total} perguntas.</div>
+          <div style="margin-bottom:12px; color:#002">${feedbackMessage(correctCount)}</div>
+        </div>
+        <div class="results" id="resultsList"></div>
+        <div style="text-align:center" class="restart"><button id="restartBtn" class="btn primary">Refazer Quiz</button></div>
+      `;
+
+      const resultsList = document.getElementById('resultsList');
+      results.forEach(r => {
+        const item = document.createElement('div');
+        item.className = 'result-item ' + (r.correct ? 'correct' : 'wrong');
+        const num = document.createElement('div');
+        num.style.fontWeight = '700';
+        num.style.width = '42px';
+        num.textContent = (r.index+1);
+        const text = document.createElement('div');
+        const correctLetter = perguntas[r.index].a.toUpperCase();
+        const userLetter = r.user ? r.user.toUpperCase() : '—';
+        text.innerHTML = `<div>Pergunta ${r.index+1} — sua resposta: <strong>${userLetter}</strong> · correta: <strong>${correctLetter}</strong></div>`;
+        item.appendChild(num);
+        item.appendChild(text);
+        resultsList.appendChild(item);
+      });
+
+      document.getElementById('restartBtn').onclick = () => {
+        // reset: embaralhar novamente
+        perguntas = shuffleArray(perguntasOrig.map((p, i) => ({ ...p, origIdx: i })));
+        total = perguntas.length;
+        respostasUsuario = Array(total).fill(null);
+        current = 0;
+        renderQuestion(current);
+      };
+    }
+
+    function feedbackMessage(acertos){
+      if (acertos >= Math.ceil(total*0.8)) return 'Excelente domínio do tema!';
+      if (acertos >= Math.ceil(total*0.6)) return 'Bom progresso, revise os pontos fracos.';
+      return 'Vamos revisar juntos os pontos fracos!';
+    }
+
+    // Inicializa
+    renderQuestion(current);
+  </script>
+
+</body>
+</html>
